@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE HEIST SIMULATOR: POLYNETWORK</title>
+    <style>
+        body { background-color: #050505; color: #00ff00; font-family: 'Courier New', Courier, monospace; padding: 20px; max-width: 800px; margin: 0 auto; }
+        h1 { color: #ff0000; text-align: center; border-bottom: 2px solid #ff0000; padding-bottom: 10px; }
+        #terminal { background-color: #000; border: 1px solid #333; padding: 20px; height: 400px; overflow-y: auto; margin-bottom: 20px; box-shadow: inset 0 0 10px #00ff0022; }
+        .sys-msg { color: #888; }
+        .danger { color: #ff0000; }
+        .success { color: #00ff00; font-weight: bold; }
+        .prompt { margin-top: 10px; color: #fff; }
+        .options-container { display: flex; flex-direction: column; gap: 10px; }
+        button { background-color: #111; color: #00ff00; border: 1px solid #00ff00; padding: 15px; text-align: left; font-family: 'Courier New', Courier, monospace; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        button:hover { background-color: #00ff00; color: #000; }
+    </style>
+</head>
+<body>
+    <h1>[ HEIST SIMULATOR: POLYNETWORK ]</h1>
+    
+    <div id="terminal">
+        <div class="sys-msg">Initializing connection to PolyNetwork Cross-Chain Relay...</div>
+        <div class="sys-msg">Scanning EthCrossChainManager proxy contracts... OK.</div>
+        <br>
+        <div class="danger">>>> TARGET ACQUIRED: POLYNETWORK ($611,000,000)</div>
+        <div>Prize Pool: $611M across ETH, BSC, and Polygon</div>
+        <br>
+        <div>The PolyNetwork bridge uses a central smart contract ('EthCrossChainManager') to execute cross-chain transfers. It receives messages from other chains, validates the signatures, and then calls the 'EthCrossChainData' contract to release the funds to users.</div>
+        <br>
+        <div class="prompt">PHASE 1: THE VULNERABILITY</div>
+        <div>You are auditing the 'EthCrossChainManager'. You notice a massive flaw: The contract allows ANY user to send a cross-chain message that executes ANY arbitrary function on the underlying data contract, as long as the function signature is valid. How do you exploit this?</div>
+    </div>
+
+    <div class="options-container" id="options">
+        <button onclick="makeChoice('A')">[A] Send a message telling it to execute `transfer(my_wallet, 611_000_000_USDC)`</button>
+        <button onclick="makeChoice('B')">[B] Send a message telling it to execute `putCurEpochConPubKeyBytes(my_public_key)`</button>
+        <button onclick="makeChoice('C')">[C] Send a message telling it to `selfdestruct()` and drain to your wallet.</button>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const optionsBox = document.getElementById('options');
+
+        function appendText(text, className = '') {
+            const div = document.createElement('div');
+            div.className = className;
+            div.innerHTML = text;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function clearOptions() { optionsBox.innerHTML = ''; }
+
+        function makeChoice(choice) {
+            if (choice === 'C') {
+                appendText("<br>>>> EXECUTING SELFDESTRUCT...");
+                setTimeout(() => {
+                    appendText("[-] REVERT: The proxy contract does not have a self-destruct opcode. The transaction fails. You wasted 0.5 ETH on gas.", 'danger');
+                    appendText("GAME OVER.", 'danger');
+                    clearOptions();
+                }, 1000);
+            } 
+            else if (choice === 'A') {
+                appendText("<br>>>> EXECUTING FAKE TRANSFER...");
+                setTimeout(() => {
+                    appendText("[-] REVERT: The 'EthCrossChainData' contract does not hold the ERC-20 tokens directly. Attempting to call `transfer` on a contract that holds no tokens fails.", 'danger');
+                    appendText("GAME OVER.", 'danger');
+                    clearOptions();
+                }, 1000);
+            }
+            else if (choice === 'B') {
+                appendText("<br>>>> EXECUTING KEEPER HIJACK (The PolyNetwork Maneuver)...");
+                setTimeout(() => {
+                    appendText("[+] SUCCESS: You bypassed the token transfer logic entirely. Instead, you called the internal function that sets the 'Keepers' (the administrators who approve bridge transfers).", 'success');
+                    appendText("[+] You replaced the cryptographically secure validator keys with YOUR personal public key.", 'success');
+                    
+                    appendText("<br><div class='prompt'>PHASE 2: THE EXTRACTION</div>");
+                    appendText("You are now the sole Administrator of the PolyNetwork bridge. You control the vault. But $611M is too massive to move through centralized exchanges like Binance. How do you extract and wash the money?");
+                    
+                    optionsBox.innerHTML = `
+                        <button onclick="makeChoice('B1')">[1] Bridge it all to Ethereum and dump it into Tornado Cash 100 ETH at a time.</button>
+                        <button onclick="makeChoice('B2')">[2] Dump the $611M into various stablecoins (USDT/USDC) and scatter them across 50,000 wallets.</button>
+                        <button onclick="makeChoice('B3')">[3] Do nothing. Hold the $611M hostage in your wallet and force the PolyNetwork team to open a dialogue for a 'Bug Bounty'.</button>
+                    `;
+                }, 1500);
+            }
+            else if (choice === 'B1') {
+                appendText("<br>>>> EXECUTING TORNADO CASH WASH...");
+                setTimeout(() => {
+                    appendText("[-] FATAL ERROR: Tornado Cash liquidity maxes out at 100 ETH per transaction. To wash $611M, you would need to run thousands of transactions. You run out of gas, your IP is traced, and the FBI kicks in your door 48 hours later.", 'danger');
+                    appendText("GAME OVER.", 'danger');
+                    clearOptions();
+                }, 1000);
+            }
+            else if (choice === 'B2') {
+                appendText("<br>>>> EXECUTING STABLECOIN EXTRACTION...");
+                setTimeout(() => {
+                    appendText("[-] FATAL ERROR: You swapped for centralized stablecoins. Tether (USDT) and Circle (USDC) instantly blacklist your wallet address at the smart contract level. Your $611M is frozen forever. You have a bunch of useless, blocked tokens.", 'danger');
+                    appendText("GAME OVER.", 'danger');
+                    clearOptions();
+                }, 2000);
+            }
+            else if (choice === 'B3') {
+                appendText("<br>>>> EXECUTING WHITE-HAT HOSTAGE NEGOTIATION...");
+                setTimeout(() => {
+                    appendText("[$$$] PROTOCOL HELD HOSTAGE [$$$]", 'success');
+                    appendText("You did exactly what 'Mr. White Hat' did in 2021. You stole the $611M, kept it in decentralized assets, and started talking to the devs via embedded messages in Ethereum transactions.", 'success');
+                    appendText("You returned the money slowly, piece by piece, proving your dominance. In return, the PolyNetwork team offered you a $500,000 bug bounty and a job as their Chief Security Advisor.", 'success');
+                    appendText("<br><b>HEIST COMPLETE: YOU BECAME A LEGEND.</b>", 'success');
+                    clearOptions();
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>
